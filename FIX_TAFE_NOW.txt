@@ -1,0 +1,255 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                                                                               ║
+║                    🔧 TAFE DOCKER FIX - STEP BY STEP                         ║
+║                                                                               ║
+║               Your app failed to load because Docker isn't ready             ║
+║                                                                               ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔴 ERROR YOU SAW:
+═══════════════════════════════════════════════════════════════════════════════
+
+Failed to Load Page
+ERR_CONNECTION_REFUSED (102)
+URL: http://localhost:5173/
+
+This means: Docker containers are not running yet!
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ FIX IT NOW - Follow These Exact Steps:
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 1: Check Docker is Running
+─────────────────────────────────
+• Look at your system tray (bottom right)
+• Should see Docker icon/whale
+• If NOT there: Start Docker Desktop
+• If you don't have Docker: Install from https://www.docker.com/products/docker-desktop
+
+STEP 2: Open Command Prompt/Terminal
+────────────────────────────────────
+Windows:
+  • Press: Windows Key + R
+  • Type: cmd
+  • Press: Enter
+
+Mac/Linux:
+  • Open Terminal app
+
+STEP 3: Navigate to Files Directory
+───────────────────────────────────
+Windows:
+  cd "C:\Users\Mayank Sharma\OneDrive\Documents\Custom Office Templates"
+
+Mac/Linux:
+  cd ~/Desktop  (or wherever you have the files)
+
+STEP 4: Clean Up Old Containers (if any)
+────────────────────────────────────────
+Run this command:
+  docker-compose down
+
+STEP 5: Start Fresh
+───────────────────
+Run this command:
+  docker-compose up -d
+
+STEP 6: Wait for Startup
+────────────────────────
+Wait 60 seconds (give Docker time to download and start everything)
+
+STEP 7: Verify Containers Are Running
+──────────────────────────────────────
+Run this command:
+  docker-compose ps
+
+You should see output like:
+  NAME              STATUS
+  tafe-postgres     Up 50 seconds
+  tafe-redis        Up 50 seconds
+  tafe-backend      Up 50 seconds
+  tafe-frontend     Up 50 seconds
+  tafe-nginx        Up 50 seconds
+
+If ANY show "Exited" or "Down", go to STEP 8.
+
+STEP 8: If Services Failed, Rebuild
+───────────────────────────────────
+Run this command:
+  docker-compose up -d --build
+
+Wait 90 seconds.
+
+STEP 9: Check Logs for Errors
+──────────────────────────────
+Run this command:
+  docker-compose logs -f
+
+Wait 10 seconds, then press: Ctrl+C
+
+Look for any red errors. If you see them, note them down.
+
+STEP 10: Now Try Your Browser Again
+────────────────────────────────────
+Open browser:
+  http://localhost:5173
+
+Should see TAFE login screen now! ✅
+
+═══════════════════════════════════════════════════════════════════════════════
+
+❓ STILL NOT WORKING? Try This:
+═══════════════════════════════════════════════════════════════════════════════
+
+ISSUE: "docker: command not found"
+FIX: 
+  • Docker not installed or not in PATH
+  • Install Docker Desktop: https://www.docker.com/products/docker-desktop
+  • Restart computer
+  • Try again
+
+ISSUE: "Cannot connect to Docker daemon"
+FIX:
+  • Docker not running
+  • Open Docker Desktop app
+  • Wait for it to fully start (check tray icon)
+  • Try again
+
+ISSUE: "Port 5173 is already in use"
+FIX:
+  • Kill process using that port
+  • Windows: netstat -ano | findstr :5173
+  • Mac/Linux: lsof -i :5173
+  • Or change port in docker-compose.yml (change 5173:5173 to 5174:5173)
+
+ISSUE: "docker-compose: command not found"
+FIX:
+  • Docker Compose not installed
+  • Usually comes with Docker Desktop
+  • Reinstall Docker Desktop
+  • Or manually install: pip install docker-compose
+
+ISSUE: "Cannot find docker-compose.yml"
+FIX:
+  • Make sure you're in correct directory:
+    C:\Users\Mayank Sharma\OneDrive\Documents\Custom Office Templates\
+  • File must be in that exact folder
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🚀 QUICK COMMANDS TO RUN:
+═══════════════════════════════════════════════════════════════════════════════
+
+Copy-paste these in order (wait between each):
+
+1. First, cleanup:
+   docker-compose down
+
+2. Wait 5 seconds, then rebuild:
+   docker-compose up -d --build
+
+3. Wait 60 seconds, then check:
+   docker-compose ps
+
+4. If all show "Up", open browser:
+   http://localhost:5173
+
+5. If errors appear, view logs:
+   docker-compose logs -f backend
+
+═══════════════════════════════════════════════════════════════════════════════
+
+💾 BATCH FILE FIX (For Windows):
+═══════════════════════════════════════════════════════════════════════════════
+
+Create new file "FIX_TAFE.bat" with this content:
+
+@echo off
+echo Stopping containers...
+docker-compose down
+
+echo.
+echo Waiting 5 seconds...
+timeout /t 5
+
+echo.
+echo Starting fresh with rebuild...
+docker-compose up -d --build
+
+echo.
+echo Waiting 60 seconds for startup...
+timeout /t 60
+
+echo.
+echo Checking status...
+docker-compose ps
+
+echo.
+echo Opening browser...
+start http://localhost:5173
+
+echo.
+echo Done! Check browser for TAFE app.
+pause
+
+Then double-click FIX_TAFE.bat to run everything automatically.
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🆘 LAST RESORT - Nuclear Option:
+═══════════════════════════════════════════════════════════════════════════════
+
+If nothing works, do this:
+
+1. Stop all:
+   docker-compose down -v
+
+2. Remove all containers:
+   docker system prune -a
+
+3. Restart computer
+
+4. Start fresh:
+   docker-compose up -d --build
+
+5. Wait 60 seconds
+
+6. Open:
+   http://localhost:5173
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ SHOULD NOW WORK:
+═══════════════════════════════════════════════════════════════════════════════
+
+After following above steps:
+
+1. Browser opens to http://localhost:5173
+2. You see TAFE login screen
+3. Click "Register"
+4. Enter phone: +1234567890
+5. Create password
+6. Click Register
+7. Login
+8. Start using TAFE! 🎉
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📞 STILL STUCK?
+═══════════════════════════════════════════════════════════════════════════════
+
+Run these diagnostic commands and share the output:
+
+docker --version
+docker-compose --version
+docker-compose ps
+docker-compose logs -f backend
+
+═══════════════════════════════════════════════════════════════════════════════
+
+Your app WILL work. Just need Docker to fully start! 🚀
+
+═══════════════════════════════════════════════════════════════════════════════

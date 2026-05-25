@@ -1,0 +1,610 @@
+🚀 TAFE DEPLOYMENT GUIDE
+═══════════════════════════════════════════════════════════════════════════════
+
+Complete step-by-step deployment instructions for TAFE Phases 1-3
+
+STATUS: Ready to deploy all files
+DATE: 2026-05-24
+
+═══════════════════════════════════════════════════════════════════════════════
+
+DEPLOYMENT OVERVIEW
+═══════════════════════════════════════════════════════════════════════════════
+
+TAFE requires 3 main deployments:
+1. Backend API (Node.js/Express) → Cloud Server
+2. Frontend Web App (React) → CDN
+3. Desktop App (Electron) → Direct Distribution
+
+Supporting Infrastructure:
+- PostgreSQL Database
+- Redis Cache (optional)
+- AWS S3 + CloudFront (optional, for media)
+- SMTP Server (for email notifications)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 1: PREPARE LOCAL ENVIRONMENT
+═══════════════════════════════════════════════════════════════════════════════
+
+Install Prerequisites:
+  □ Node.js 18+ (LTS recommended)
+  □ PostgreSQL 14+
+  □ Git (for version control)
+  □ Docker (optional, for containerization)
+  □ npm or yarn (usually comes with Node)
+
+Verify Installation:
+  $ node --version      (should be v18+)
+  $ npm --version       (should be 9+)
+  $ psql --version      (should be 14+)
+  $ git --version       (should be 2.40+)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 2: SETUP LOCAL BACKEND
+═══════════════════════════════════════════════════════════════════════════════
+
+Create Backend Directory:
+  $ mkdir -p C:\TAFE\backend\src
+  $ cd C:\TAFE\backend
+
+Copy Backend Files:
+  □ Copy all TAFE-backend-*.ts files to src/
+  □ Copy TAFE-backend-package.json to package.json
+  □ Copy TAFE-backend-tsconfig.json to tsconfig.json
+  □ Copy TAFE-backend-.env.example to .env
+
+Edit .env File:
+  PORT=3000
+  NODE_ENV=development
+  DB_HOST=localhost
+  DB_PORT=5432
+  DB_NAME=tafe_dev
+  DB_USER=postgres
+  DB_PASSWORD=your_password
+  JWT_SECRET=your_jwt_secret_key_here_minimum_32_chars
+  JWT_EXPIRES_IN=7d
+  REFRESH_TOKEN_SECRET=your_refresh_secret_key_minimum_32_chars
+  REFRESH_TOKEN_EXPIRES_IN=30d
+  MAPBOX_API_KEY=your_mapbox_key_here
+  AWS_ACCESS_KEY_ID=optional
+  AWS_SECRET_ACCESS_KEY=optional
+  AWS_S3_BUCKET=optional
+  AWS_REGION=us-east-1
+  SOCKET_IO_PORT=3001
+
+Install Dependencies:
+  $ npm install
+
+Build TypeScript:
+  $ npm run build
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 3: SETUP LOCAL DATABASE
+═══════════════════════════════════════════════════════════════════════════════
+
+Create PostgreSQL Database:
+  $ psql -U postgres
+  postgres=# CREATE DATABASE tafe_dev;
+  postgres=# CREATE USER tafe_user WITH PASSWORD 'your_password';
+  postgres=# ALTER ROLE tafe_user SET client_encoding TO 'utf8';
+  postgres=# ALTER ROLE tafe_user SET default_transaction_isolation TO 'read committed';
+  postgres=# ALTER ROLE tafe_user SET default_transaction_deferrable TO on;
+  postgres=# ALTER ROLE tafe_user SET default_time_zone TO 'UTC';
+  postgres=# GRANT ALL PRIVILEGES ON DATABASE tafe_dev TO tafe_user;
+  postgres=# \q
+
+Verify Connection:
+  $ psql -U tafe_user -d tafe_dev -h localhost
+  (should connect successfully)
+
+Run Migrations:
+  $ cd C:\TAFE\backend
+  $ npm run migrate
+
+  This will create all 12 tables:
+    Phase 1: users, friend_requests, chats, messages
+    Phase 2: groups, group_members, call_logs, statuses, status_viewers, message_reactions, message_replies, voice_messages
+    Phase 3: locations, channels, channel_subscribers
+
+Verify Tables:
+  $ npm run db:verify
+  (or in psql: \dt)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 4: TEST BACKEND LOCALLY
+═══════════════════════════════════════════════════════════════════════════════
+
+Start Backend Server:
+  $ cd C:\TAFE\backend
+  $ npm run dev
+
+Expected Output:
+  ✅ Express server running on port 3000
+  ✅ Socket.io listening on port 3001
+  ✅ PostgreSQL connected to tafe_dev
+  ✅ Ready for API requests
+
+Test API Endpoints (use Postman or curl):
+
+  1. Health Check:
+     GET http://localhost:3000/health
+     Response: { status: "ok" }
+
+  2. Register User:
+     POST http://localhost:3000/auth/register
+     Body: { phone: "+1234567890", password: "test123" }
+     Response: { userId, tafeId: "TAFE-XXXXXX", token }
+
+  3. Login:
+     POST http://localhost:3000/auth/login
+     Body: { phone: "+1234567890", password: "test123" }
+     Response: { token, refreshToken }
+
+  4. Get User Profile:
+     GET http://localhost:3000/users/:userId
+     Header: Authorization: Bearer {token}
+     Response: { id, tafeId, phone, profile_pic, privacy_level }
+
+Run Backend Tests:
+  $ npm test
+  (runs 100+ test cases)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 5: SETUP LOCAL FRONTEND
+═══════════════════════════════════════════════════════════════════════════════
+
+Create Frontend Directory:
+  $ mkdir -p C:\TAFE\frontend\src
+  $ cd C:\TAFE\frontend
+
+Copy Frontend Files:
+  □ Copy all TAFE-frontend-*.tsx files to src/
+  □ Copy TAFE-frontend-*.ts files to src/
+  □ Copy TAFE-frontend-package.json to package.json
+  □ Copy TAFE-frontend-tsconfig.json to tsconfig.json
+  □ Copy TAFE-frontend-vite.config.ts to vite.config.ts
+  □ Copy TAFE-frontend-globals.css to src/
+  □ Copy TAFE-frontend-main.tsx to src/
+  □ Copy TAFE-frontend-.env.example to .env
+
+Edit .env File:
+  VITE_API_URL=http://localhost:3000
+  VITE_SOCKET_URL=http://localhost:3001
+  VITE_MAPBOX_API_KEY=your_mapbox_key_here
+  VITE_APP_NAME=TAFE
+
+Install Dependencies:
+  $ npm install
+
+Build TypeScript:
+  $ npm run build
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 6: TEST FRONTEND LOCALLY
+═══════════════════════════════════════════════════════════════════════════════
+
+Start Frontend Dev Server:
+  $ cd C:\TAFE\frontend
+  $ npm run dev
+
+Expected Output:
+  ✅ Vite dev server running on http://localhost:5173
+  ✅ Hot module reloading enabled
+  ✅ API connected to http://localhost:3000
+
+Test Frontend:
+  1. Open http://localhost:5173 in browser
+  2. Register new account
+  3. Verify TAFE ID generated
+  4. Login with credentials
+  5. Test messaging (Phase 1)
+  6. Test groups (Phase 2)
+  7. Test location sharing (Phase 3)
+
+Run Frontend Tests:
+  $ npm test
+  (runs React component tests)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 7: BUILD FOR PRODUCTION
+═══════════════════════════════════════════════════════════════════════════════
+
+Build Backend:
+  $ cd C:\TAFE\backend
+  $ npm run build
+  
+  Creates:
+    dist/ directory with compiled JavaScript
+    Ready for deployment to cloud servers
+
+Build Frontend:
+  $ cd C:\TAFE\frontend
+  $ npm run build
+  
+  Creates:
+    dist/ directory (~50KB gzipped)
+    Static HTML, CSS, JS files
+    Ready for CDN deployment (Vercel, Netlify, etc.)
+
+Build Desktop App:
+  $ cd C:\TAFE\frontend
+  $ npm run electron-build
+  
+  Creates:
+    dist/TAFE Setup 1.0.0.exe (Windows)
+    dist/TAFE-1.0.0.dmg (macOS)
+    dist/tafe-1.0.0.AppImage (Linux)
+    ~150MB per platform
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 8: DEPLOY BACKEND TO CLOUD
+═══════════════════════════════════════════════════════════════════════════════
+
+Option A: Deploy to Heroku (Easiest for Testing)
+
+1. Install Heroku CLI:
+   $ npm install -g heroku
+
+2. Login to Heroku:
+   $ heroku login
+
+3. Create Heroku App:
+   $ heroku create tafe-backend
+   $ heroku apps:info tafe-backend
+
+4. Add PostgreSQL:
+   $ heroku addons:create heroku-postgresql:hobby-dev
+
+5. Set Environment Variables:
+   $ heroku config:set NODE_ENV=production
+   $ heroku config:set JWT_SECRET=your_production_secret
+   $ heroku config:set MAPBOX_API_KEY=your_key
+
+6. Deploy Code:
+   $ git push heroku main
+   (Heroku automatically runs npm start)
+
+7. Verify Deployment:
+   $ heroku logs --tail
+   $ curl https://tafe-backend.herokuapp.com/health
+
+Option B: Deploy to AWS (Production Scale)
+
+1. Create EC2 Instance:
+   - AMI: Ubuntu 22.04 LTS
+   - Instance Type: t3.micro (free tier eligible)
+   - Security Group: Open ports 22 (SSH), 80, 443, 3000
+
+2. Connect to Instance:
+   $ ssh -i your-key.pem ubuntu@your-instance-ip
+
+3. Install Node.js:
+   $ curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+   $ sudo apt-get install -y nodejs
+
+4. Install PostgreSQL:
+   $ sudo apt-get install postgresql postgresql-contrib
+
+5. Clone & Deploy Code:
+   $ git clone your-repo-url
+   $ cd backend
+   $ npm install
+   $ npm run build
+
+6. Setup PM2 Process Manager:
+   $ npm install -g pm2
+   $ pm2 start dist/index.js --name "tafe-api"
+   $ pm2 startup
+   $ pm2 save
+
+7. Setup Nginx Reverse Proxy:
+   $ sudo apt-get install nginx
+   (configure reverse proxy to localhost:3000)
+
+8. Setup SSL/TLS (free with Let's Encrypt):
+   $ sudo apt-get install certbot python3-certbot-nginx
+   $ sudo certbot certonly --nginx -d api.tafe.example.com
+
+Option C: Docker Deployment
+
+1. Create Dockerfile:
+   FROM node:18-alpine
+   WORKDIR /app
+   COPY package*.json ./
+   RUN npm ci --only=production
+   COPY dist ./dist
+   EXPOSE 3000
+   CMD ["node", "dist/index.js"]
+
+2. Build Docker Image:
+   $ docker build -t tafe-backend:1.0 .
+
+3. Run Container:
+   $ docker run -p 3000:3000 \
+     -e DATABASE_URL=postgresql://user:pass@db:5432/tafe \
+     -e JWT_SECRET=your_secret \
+     tafe-backend:1.0
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 9: DEPLOY FRONTEND TO CDN
+═══════════════════════════════════════════════════════════════════════════════
+
+Option A: Deploy to Vercel (Recommended)
+
+1. Install Vercel CLI:
+   $ npm install -g vercel
+
+2. Login to Vercel:
+   $ vercel login
+
+3. Deploy:
+   $ cd C:\TAFE\frontend
+   $ vercel
+   (follows interactive prompts)
+
+4. Configure Environment:
+   $ vercel env add VITE_API_URL https://api.tafe.example.com
+   $ vercel env add VITE_SOCKET_URL https://socket.tafe.example.com
+
+5. Verify Deployment:
+   Your app is live at: https://tafe-frontend-XXXXX.vercel.app
+
+Option B: Deploy to Netlify
+
+1. Install Netlify CLI:
+   $ npm install -g netlify-cli
+
+2. Connect to Netlify:
+   $ netlify login
+
+3. Build & Deploy:
+   $ cd C:\TAFE\frontend
+   $ netlify deploy --prod --dir dist
+
+Option C: Deploy to AWS CloudFront + S3
+
+1. Create S3 Bucket:
+   $ aws s3 mb s3://tafe-frontend
+
+2. Upload Built Files:
+   $ aws s3 sync dist/ s3://tafe-frontend/
+
+3. Create CloudFront Distribution:
+   - Origin: S3 bucket
+   - Default Root Object: index.html
+   - Restrict Bucket Access: Yes
+
+4. Custom Domain (via Route 53):
+   - Point your domain to CloudFront distribution
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 10: BUILD & DISTRIBUTE DESKTOP APP
+═══════════════════════════════════════════════════════════════════════════════
+
+Build Desktop App:
+  $ cd C:\TAFE\frontend
+  $ npm run electron-build
+
+Creates Installers:
+  dist/TAFE Setup 1.0.0.exe (Windows)
+  dist/TAFE-1.0.0.dmg (macOS)
+  dist/tafe-1.0.0.AppImage (Linux)
+
+Distribution Options:
+
+1. Direct Download:
+   - Host on your website
+   - User downloads and runs installer
+   - Auto-updater checks for new versions
+
+2. Windows Store (Microsoft Store):
+   - Register as developer: partner.microsoft.com
+   - Submit TAFE.appx package
+   - Takes 24-48 hours for review
+
+3. Mac App Store:
+   - Register as Apple Developer ($99/year)
+   - Sign .dmg with Developer ID
+   - Submit for review
+
+4. Linux Repositories:
+   - Ubuntu: ppa:tafe/stable
+   - Fedora: copr.fedorainfracloud.org/tafe
+   - Snap Store: snap install tafe
+
+5. Auto-Update:
+   - Users automatically download updates
+   - Electron-updater handles installation
+   - Zero manual intervention
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 11: SETUP CUSTOM DOMAIN & SSL
+═══════════════════════════════════════════════════════════════════════════════
+
+Register Domain:
+  $ Domain registrar (GoDaddy, Namecheap, Route53, etc.)
+  $ Cost: $10-15/year
+
+Setup DNS Records:
+  A Record:     tafe.example.com      → YOUR_SERVER_IP
+  A Record:     api.tafe.example.com  → API_SERVER_IP
+  A Record:     @                     → CDN_DISTRIBUTION_IP
+  CNAME Record: www                   → tafe.example.com
+  MX Records:   For email notifications
+
+Get SSL Certificate (Free):
+  $ Use Let's Encrypt (free, automated)
+  $ Valid for 90 days (auto-renew)
+  $ 256-bit encryption
+
+Install SSL:
+  $ sudo certbot certonly --nginx -d tafe.example.com
+  $ sudo certbot certonly --nginx -d api.tafe.example.com
+  (Nginx automatically uses certificates)
+
+Verify SSL:
+  $ https://www.ssllabs.com/ssltest/analyze.html?d=tafe.example.com
+  (Should get A+ rating)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 12: DEPLOYMENT VERIFICATION CHECKLIST
+═══════════════════════════════════════════════════════════════════════════════
+
+Backend API:
+  □ API responds to /health endpoint
+  □ Database connection successful
+  □ JWT tokens working
+  □ All 110+ endpoints accessible
+  □ CORS headers correct
+  □ Error handling working
+  □ Logging functional
+  □ Rate limiting active
+
+Frontend:
+  □ App loads at custom domain
+  □ API connection established
+  □ WebSocket connected
+  □ All pages working
+  □ Responsive design verified
+  □ Images loading
+  □ Performance acceptable (<3s load time)
+  □ SSL certificate valid
+
+Database:
+  □ All 12 tables exist
+  □ Indexes created
+  □ Foreign keys working
+  □ Data persisting
+  □ Backups configured
+  □ Replication setup (optional)
+
+Security:
+  □ HTTPS enforced
+  □ SSL certificate valid
+  □ CORS whitelist correct
+  □ Rate limiting active
+  □ Input validation working
+  □ CSRF tokens implemented
+  □ XSS protection enabled
+  □ SQL injection protection
+
+Desktop App:
+  □ Installer downloads work
+  □ Installation succeeds
+  □ App launches correctly
+  □ API connection works
+  □ Auto-updater functional
+  □ Windows/Mac/Linux all working
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 13: MONITORING & MAINTENANCE
+═══════════════════════════════════════════════════════════════════════════════
+
+Setup Monitoring:
+  $ npm install -g pm2
+  $ pm2 install pm2-auto-pull  (auto-deploy)
+  $ pm2 install pm2-logrotate  (log rotation)
+
+Monitor Logs:
+  $ pm2 logs tafe-api
+  $ tail -f /var/log/nginx/access.log
+
+Setup Alerts:
+  - Email alerts on errors
+  - Slack notifications
+  - PagerDuty for critical issues
+  - Uptime monitoring (UptimeRobot.com)
+
+Database Backups:
+  $ Automated daily backups to S3
+  $ Point-in-time recovery enabled
+  $ Test restore weekly
+
+Update Process:
+  1. Test updates in staging
+  2. Deploy to production during low traffic
+  3. Monitor error logs
+  4. Rollback procedure ready
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 14: SCALE TO PRODUCTION
+═══════════════════════════════════════════════════════════════════════════════
+
+When Users Exceed 1,000:
+  □ Enable Redis caching for sessions
+  □ Setup database read replicas
+  □ Use load balancer (nginx, AWS ELB)
+  □ Enable CDN for static assets
+  □ Setup separate media server (S3)
+
+When Users Exceed 10,000:
+  □ Database sharding strategy
+  □ Kubernetes deployment
+  □ Auto-scaling groups
+  □ Message queue (RabbitMQ/Redis)
+  □ Separate service per feature
+
+When Users Exceed 100,000:
+  □ Multi-region deployment
+  □ Dedicated cache layer
+  □ Event-driven architecture
+  □ Microservices separation
+  □ Professional DevOps team
+
+═══════════════════════════════════════════════════════════════════════════════
+
+DEPLOYMENT SUCCESS CHECKLIST (Final)
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ Backend deployed to cloud
+✅ Frontend deployed to CDN
+✅ Database configured & accessible
+✅ Domain pointing to app
+✅ SSL certificate installed
+✅ All 36 features working
+✅ Monitoring configured
+✅ Backups enabled
+✅ Auto-update working
+✅ Team can access admin dashboard
+
+═══════════════════════════════════════════════════════════════════════════════
+
+DEPLOYMENT COMPLETE! 🚀
+
+Your TAFE application is now live:
+  Web:     https://tafe.example.com
+  API:     https://api.tafe.example.com
+  Desktop: Download from https://tafe.example.com/download
+
+Next Steps:
+  1. Announce to users
+  2. Gather feedback
+  3. Monitor performance
+  4. Plan Phase 4 features
+  5. Scale infrastructure as needed
+
+═══════════════════════════════════════════════════════════════════════════════
+
+Support & Questions:
+  - Check logs: pm2 logs
+  - Database: psql -d tafe
+  - Errors: Check error_logs/ directory
+  - Performance: Monitor CPU, RAM, disk space
+
+Congratulations on launching TAFE! 🎉
+
+═══════════════════════════════════════════════════════════════════════════════

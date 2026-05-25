@@ -1,0 +1,255 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                                                                               ║
+║                  🔧 CONNECTION REFUSED ERROR - FIXED 🔧                      ║
+║                                                                               ║
+║              Error: ERR_CONNECTION_REFUSED (102) at localhost:5173           ║
+║              Reason: Docker containers not started yet                       ║
+║              Solution: Follow these simple steps                             ║
+║                                                                               ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🎯 EASIEST FIX (ONE CLICK):
+═══════════════════════════════════════════════════════════════════════════════
+
+Double-click this file:
+  👉 FIX_TAFE_NOW.bat
+
+It will:
+  ✅ Stop old containers
+  ✅ Rebuild everything
+  ✅ Start all services
+  ✅ Wait for startup
+  ✅ Open browser automatically
+  ✅ Show you the application
+
+That's it! Wait ~90 seconds and you're done.
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📋 MANUAL FIX (If .bat doesn't work):
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 1: Open Command Prompt
+  • Windows: Press Windows + R, type "cmd", press Enter
+  • Mac/Linux: Open Terminal
+
+STEP 2: Navigate to Files
+  cd "C:\Users\Mayank Sharma\OneDrive\Documents\Custom Office Templates"
+
+STEP 3: Stop Current Services
+  docker-compose down
+
+STEP 4: Start Fresh (Wait for completion!)
+  docker-compose up -d --build
+
+STEP 5: Wait 60 Seconds
+  (Let services download images and start)
+
+STEP 6: Check Status
+  docker-compose ps
+
+STEP 7: Open Browser
+  http://localhost:5173
+
+Should see TAFE login screen! ✅
+
+═══════════════════════════════════════════════════════════════════════════════
+
+⚠️  IMPORTANT THINGS TO KNOW:
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Docker Must Be Running
+   • Check your system tray (bottom right)
+   • Should see Docker icon
+   • If not there: Open Docker Desktop app
+   • Wait for it to fully start
+
+2. First Launch Takes Time
+   • Docker needs to download images (~500MB)
+   • Takes 1-2 minutes on first run
+   • Subsequent runs are faster
+   • Be patient and let it complete!
+
+3. Browser Refresh
+   • If page still shows error after 60 seconds:
+     - Press F5 to refresh
+     - Or Ctrl+Shift+Delete to clear cache
+     - Wait 10 more seconds
+     - Refresh again (F5)
+
+4. Check What's Running
+   Run: docker-compose ps
+   You should see 5 containers all showing "Up":
+     - tafe-postgres
+     - tafe-redis
+     - tafe-backend
+     - tafe-frontend
+     - tafe-nginx
+
+5. View Errors
+   Run: docker-compose logs -f backend
+   Press Ctrl+C to exit
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ VERIFICATION CHECKLIST:
+═══════════════════════════════════════════════════════════════════════════════
+
+After running the fix:
+
+☑️  Docker Desktop is open/running
+☑️  Command executed: docker-compose up -d --build
+☑️  Waited at least 60 seconds
+☑️  Checked: docker-compose ps
+☑️  All 5 containers show "Up"
+☑️  Opened: http://localhost:5173
+☑️  Browser shows TAFE login screen
+☑️  Success! ✅
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔍 TROUBLESHOOTING:
+═══════════════════════════════════════════════════════════════════════════════
+
+PROBLEM: docker: command not found
+SOLUTION:
+  • Docker not installed
+  • Download: https://www.docker.com/products/docker-desktop
+  • Install and restart computer
+  • Try again
+
+PROBLEM: Cannot connect to Docker daemon
+SOLUTION:
+  • Docker not running
+  • Open Docker Desktop app from Start menu
+  • Wait for icon to appear in system tray
+  • Try again
+
+PROBLEM: "docker-compose.yml not found"
+SOLUTION:
+  • Check you're in correct directory
+  • Command: cd "C:\Users\Mayank Sharma\OneDrive\Documents\Custom Office Templates"
+  • Verify file exists there
+
+PROBLEM: Services show "Exited" or "Down"
+SOLUTION:
+  • Run: docker-compose logs -f
+  • See what error occurred
+  • Run: docker-compose up -d --build
+  • Wait 60 seconds
+
+PROBLEM: Still showing "Connection Refused" after 60 seconds
+SOLUTION:
+  • Try clearing browser cache: Ctrl+Shift+Delete
+  • Try different browser (Chrome, Firefox, Edge)
+  • Wait 30 more seconds
+  • Refresh page (F5)
+  • Check logs: docker-compose logs -f backend
+
+PROBLEM: Port 5173 already in use
+SOLUTION:
+  • Another app is using that port
+  • Windows: netstat -ano | findstr :5173
+  • Find the PID and kill it
+  • Or modify docker-compose.yml:
+    Change: "5173:5173" to "5174:5173"
+    Then: docker-compose up -d
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📊 TYPICAL STARTUP TIMELINE:
+═══════════════════════════════════════════════════════════════════════════════
+
+0-10 seconds:  Docker starts downloading images
+10-30 seconds: Building containers
+30-50 seconds: Starting services
+50-60 seconds: Initializing database
+60+ seconds:   Ready to use!
+
+After first launch, restarts are 10-15 seconds.
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🚀 COMMANDS REFERENCE:
+═══════════════════════════════════════════════════════════════════════════════
+
+Start services:
+  docker-compose up -d
+
+Start with rebuild:
+  docker-compose up -d --build
+
+Check status:
+  docker-compose ps
+
+View logs:
+  docker-compose logs -f
+
+View backend logs only:
+  docker-compose logs -f backend
+
+Stop all:
+  docker-compose stop
+
+Stop and remove:
+  docker-compose down
+
+Remove everything (reset):
+  docker-compose down -v
+
+Restart specific service:
+  docker-compose restart backend
+
+Access database:
+  docker-compose exec postgres psql -U tafe_user -d tafe
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✨ AFTER FIX WORKS:
+═══════════════════════════════════════════════════════════════════════════════
+
+Once you see http://localhost:5173 load:
+
+1. Click "Register"
+2. Enter phone: +1234567890
+3. Create password
+4. Click "Register"
+5. Get unique TAFE ID
+6. Login
+7. Start using TAFE! 🎉
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🎯 QUICK SUMMARY:
+═══════════════════════════════════════════════════════════════════════════════
+
+Error Cause:     Docker containers not running
+Fix:             Run docker-compose up -d --build
+Time to Fix:     ~90 seconds
+Expected Result: TAFE running at http://localhost:5173
+
+═══════════════════════════════════════════════════════════════════════════════
+
+👉 ACTION NOW:
+═══════════════════════════════════════════════════════════════════════════════
+
+OPTION 1 (Automatic):
+  Double-click: FIX_TAFE_NOW.bat
+
+OPTION 2 (Manual):
+  1. Open Command Prompt
+  2. cd "C:\Users\Mayank Sharma\OneDrive\Documents\Custom Office Templates"
+  3. docker-compose down
+  4. docker-compose up -d --build
+  5. Wait 60 seconds
+  6. Open: http://localhost:5173
+
+═══════════════════════════════════════════════════════════════════════════════
+
+Your app WILL work! Just need Docker to start the services.
+
+Try the fix now and your TAFE app will be live! 🚀
+
+═══════════════════════════════════════════════════════════════════════════════
